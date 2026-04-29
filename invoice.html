@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Tax Invoice</title>
+
+<style>
+body{
+font-family: Arial;
+background: #f0f0f0;
+padding: 20px;
+}
+
+.a4{
+width:210mm;
+height:297mm;
+border:2px solid black;
+margin:auto;
+padding:8px;
+box-sizing:border-box;
+background: white;
+}
+
+h2{
+text-align:center;
+margin:4px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+td,th{
+border:1px solid black;
+padding:5px;
+font-size:12px;
+vertical-align:top;
+}
+
+.big{
+height:auto;
+min-height:150px;
+}
+
+.mid{
+height:auto;
+min-height:60px;
+}
+
+.right{
+text-align:right;
+}
+
+.center{
+text-align:center;
+}
+
+.button-container {
+    text-align: center;
+    margin-top: 20px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.btn-print, .btn-download {
+    padding: 10px 25px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.btn-download {
+    background: #28a745;
+}
+
+.btn-print:hover {
+    background: #0056b3;
+}
+
+.btn-download:hover {
+    background: #1e7e34;
+}
+
+@media print {
+    .button-container {
+        display: none;
+    }
+    body {
+        padding: 0;
+        background: white;
+    }
+    .a4 {
+        border: none;
+        margin: 0;
+        box-shadow: none;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="a4" id="invoiceContent">
+
+<h2>Tax Invoice</h2>
+
+<!-- TOP SECTION -->
+<table>
+    <tr>
+        <!-- LEFT SIDE -->
+        <td width="55%" rowspan="8">
+            <b>Company Name</b><br>
+            TechStore India<br>
+            123 Business Park, Mumbai<br>
+            GSTIN: 27AAAAA1234A1Z<br><br>
+            
+            <hr>
+            
+            <b>Shipping Details</b><br>
+            Name: <span id="shipName">_________</span><br>
+            Address: <span id="shipAddress">_________</span><br>
+            Phone: <span id="shipPhone">_________</span><br>
+            
+            <hr>
+            
+            <b>Buyer Details</b><br>
+            Name: <span id="buyerName">_________</span><br>
+            Address: <span id="buyerAddress">_________</span><br>
+            GSTIN: <span id="buyerGST">_________</span><br>
+        </td>
+        
+        <!-- RIGHT SIDE -->
+        <td width="22.5%">Invoice No. <span id="invoiceNo">INV-001</span></td>
+        <td width="22.5%">Invoice Download Date: <span id="invoiceDownloadDate"></span></td>
+    </tr>
+    <tr>
+        <td>Delivery Note: <span id="deliveryNote">_________</span></td>
+        <td>Mode/Terms of Payment: <span id="paymentMode">_________</span></td>
+    </tr>
+    <tr>
+        <td>Reference No & Date: <span id="referenceNo">_________</span></td>
+        <td>Other References: <span id="otherRef">_________</span></td>
+    </tr>
+    <tr>
+        <td>Buyer's Order No: <span id="buyerOrderNo">_________</span></td>
+        <td>Dated: <span id="buyerOrderDate">_________</span></td>
+    </tr>
+    <tr>
+        <td>Dispatch Doc No: <span id="dispatchDocNo">_________</span></td>
+        <td>Delivery Note Date: <span id="deliveryNoteDate">_________</span></td>
+    </tr>
+    <tr>
+        <td>Dispatched through: <span id="dispatchedThrough">_________</span></td>
+        <td>Destination: <span id="destination">_________</span></td>
+    </tr>
+    <tr>
+        <td colspan="2">Terms of Delivery: <span id="termsDelivery">_________</span></td>
+    </tr>
+</table>
+
+<!-- ITEM TABLE -->
+<table>
+    <tr>
+        <th width="5%">Sl</th>
+        <th width="35%">Description of Goods</th>
+        <th width="10%">HSN/SAC</th>
+        <th width="10%">Quantity</th>
+        <th width="10%">Rate</th>
+        <th width="5%">per</th>
+        <th width="5%">Disc%</th>
+        <th width="20%">Amount</th>
+    </tr>
+    <tbody id="productRows"></tbody>
+    <tr class="big" id="productRowsStatic" style="display:none;">
+        <td>1</td>
+        <td>_________</td>
+        <td>84713000</td>
+        <td>0</td>
+        <td>0</td>
+        <td>pcs</td>
+        <td>0</td>
+        <td>0</td>
+    </tr>
+    <tr>
+        <td colspan="3" class="right"><b>Total</b></td>
+        <td id="totalQty">0</td>
+        <td colspan="3"></td>
+        <td id="totalAmountDisplay">0</td>
+    </tr>
+</table>
+
+<!-- AMOUNT WORDS -->
+<table>
+    <tr>
+        <td>Amount Chargeable (in words) <span id="amountWords">Zero Rupees</span></td>
+        <td class="right">E.&O.E</td>
+    </tr>
+</table>
+
+<!-- TAX TABLE -->
+<table>
+    <tr>
+        <th>HSN/SAC</th>
+        <th>Taxable Value</th>
+        <th>Integrated Tax Rate</th>
+        <th>Integrated Tax Amount</th>
+        <th>Total Tax Amount</th>
+    </tr>
+    <tr class="mid">
+        <td>84713000</td>
+        <td id="taxableValue">0</td>
+        <td>18%</td>
+        <td id="taxAmount">0</td>
+        <td id="totalTax">0</td>
+    </tr>
+    <tr>
+        <td class="right"><b>Total</b></td>
+        <td id="totalTaxable">0</td>
+        <td></td>
+        <td id="finalTax">0</td>
+        <td id="finalTotalTax">0</td>
+    </tr>
+</table>
+
+<!-- DECLARATION -->
+<table>
+    <tr>
+        <td width="60%">
+            Tax Amount (in words): <span id="taxWords">Zero</span><br><br>
+            Declaration:<br>
+            We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.
+        </td>
+        <td width="40%">
+            for TechStore India<br><br><br><br>
+            <span id="authorisedSign">_________________</span><br>
+            Authorised Signatory
+        </td>
+    </tr>
+</table>
+
+<p class="center">This is a Computer Generated Invoice</p>
+
+</div>
+
+<div class="button-container">
+    <button class="btn-print" onclick="window.print()">🖨️ Print Invoice</button>
+    <button class="btn-download" onclick="downloadPDF()">📥 Download Invoice</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    function randomNumber(prefix, length) {
+        const num = Math.floor(Math.random() * Math.pow(10, length));
+        return prefix + '-' + num.toString().padStart(length, '0');
+    }
+    
+    function randomItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+    
+    function addDays(dateStr, days) {
+        const parts = dateStr.split('-');
+        const date = new Date(parts[0], parts[1] - 1, parts[2]);
+        date.setDate(date.getDate() + days);
+        return date.getDate() + '/' + (date.getMonth() + 1) + '/' + date.getFullYear();
+    }
+    
+    function getTodayDate() {
+        const today = new Date();
+        return today.getDate() + '/' + (today.getMonth() + 1) + '/' + today.getFullYear();
+    }
+    
+    const paymentModes = ['Online (UPI/Card)', 'Cash on Delivery', 'Credit (7 days)', 'Net Banking', 'Bank Transfer'];
+    const dispatchOptions = ['Speed Post', 'Courier (DTDC)', 'Road Transport', 'Air Cargo', 'Private Courier'];
+    const termsOptions = ['Standard 7 Days', 'Express 3 Days', 'Same Day Delivery', '15 Days Credit', 'Advance Payment'];
+    const authorisedSign = 'Rajesh Kumar';
+    
+    function numberToWords(num) {
+        if (num === 0) return "Zero";
+        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+        const teens = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        
+        if (num < 10) return ones[num];
+        if (num < 20) return teens[num - 10];
+        if (num < 100) return tens[Math.floor(num / 10)] + (num % 10 !== 0 ? ' ' + ones[num % 10] : '');
+        if (num < 1000) return ones[Math.floor(num / 100)] + ' Hundred' + (num % 100 !== 0 ? ' ' + numberToWords(num % 100) : '');
+        if (num < 100000) return numberToWords(Math.floor(num / 1000)) + ' Thousand' + (num % 1000 !== 0 ? ' ' + numberToWords(num % 1000) : '');
+        return numberToWords(Math.floor(num / 100000)) + ' Lakh' + (num % 100000 !== 0 ? ' ' + numberToWords(num % 100000) : '');
+    }
+    
+    function downloadPDF() {
+        const element = document.getElementById('invoiceContent');
+        const opt = {
+            margin: [0.5, 0.5, 0.5, 0.5],
+            filename: 'invoice_' + document.getElementById('invoiceNo').innerText + '.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, letterRendering: true },
+            jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+    
+    window.addEventListener('DOMContentLoaded', function() {
+        const savedData = localStorage.getItem('invoiceData');
+        
+        if (savedData) {
+            const data = JSON.parse(savedData);
+            
+            const deliveryNote = randomNumber('DN', 6);
+            const referenceNo = randomNumber('REF', 8);
+            const otherRef = randomNumber('ORD', 6);
+            const buyerOrderNo = randomNumber('BO', 8);
+            const dispatchDocNo = randomNumber('DD', 8);
+            const paymentMode = randomItem(paymentModes);
+            const dispatchedThrough = randomItem(dispatchOptions);
+            const termsDelivery = randomItem(termsOptions);
+            
+            const deliveryNoteDate = addDays(data.purchaseDate, 6);
+            const purchaseDateFormatted = data.purchaseDate.split('-').reverse().join('/');
+            const invoiceDownloadDate = getTodayDate();
+            const invoiceNo = randomNumber('INV', 8);
+            
+            document.getElementById('invoiceNo').innerText = invoiceNo;
+            document.getElementById('invoiceDownloadDate').innerText = invoiceDownloadDate;
+            document.getElementById('deliveryNote').innerText = deliveryNote;
+            document.getElementById('paymentMode').innerText = paymentMode;
+            document.getElementById('referenceNo').innerText = referenceNo;
+            document.getElementById('otherRef').innerText = otherRef;
+            document.getElementById('buyerOrderNo').innerText = buyerOrderNo;
+            document.getElementById('buyerOrderDate').innerText = purchaseDateFormatted;
+            document.getElementById('dispatchDocNo').innerText = dispatchDocNo;
+            document.getElementById('deliveryNoteDate').innerText = deliveryNoteDate;
+            document.getElementById('dispatchedThrough').innerText = dispatchedThrough;
+            document.getElementById('termsDelivery').innerText = termsDelivery;
+            document.getElementById('authorisedSign').innerHTML = authorisedSign;
+            
+            document.getElementById('shipName').innerHTML = data.shipping.name;
+            document.getElementById('shipAddress').innerHTML = data.shipping.address;
+            document.getElementById('shipPhone').innerHTML = data.shipping.phone;
+            document.getElementById('destination').innerHTML = data.shipping.address.split(',')[0] || data.shipping.address;
+            
+            document.getElementById('buyerName').innerHTML = data.customer.name;
+            document.getElementById('buyerAddress').innerHTML = data.customer.address;
+            document.getElementById('buyerGST').innerHTML = data.customer.gst || '_________';
+            
+            const tbody = document.getElementById('productRows');
+            tbody.innerHTML = '';
+            let sl = 1;
+            let totalQty = 0;
+            
+            for (let product of data.products) {
+                const amount = product.price * product.quantity;
+                totalQty += product.quantity;
+                const row = `
+                    <tr>
+                        <td>${sl++}</td>
+                        <td>${product.name}</td>
+                        <td>84713000</td>
+                        <td>${product.quantity}</td>
+                        <td>${product.price.toLocaleString('en-IN')}</td>
+                        <td>pcs</td>
+                        <td>0</td>
+                        <td>${amount.toLocaleString('en-IN')}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            }
+            
+            document.getElementById('totalQty').innerHTML = totalQty;
+            
+            // FIXED: Use same rounded total for both display and words
+            const exactTotal = Math.round(data.total);
+            document.getElementById('totalAmountDisplay').innerHTML = exactTotal.toLocaleString('en-IN');
+            document.getElementById('amountWords').innerHTML = numberToWords(exactTotal) + ' Rupees Only';
+            
+            document.getElementById('taxableValue').innerHTML = data.subtotal.toLocaleString('en-IN');
+            document.getElementById('taxAmount').innerHTML = data.gst.toLocaleString('en-IN');
+            document.getElementById('totalTax').innerHTML = data.gst.toLocaleString('en-IN');
+            document.getElementById('totalTaxable').innerHTML = data.subtotal.toLocaleString('en-IN');
+            document.getElementById('finalTax').innerHTML = data.gst.toLocaleString('en-IN');
+            document.getElementById('finalTotalTax').innerHTML = data.gst.toLocaleString('en-IN');
+            document.getElementById('taxWords').innerHTML = numberToWords(Math.round(data.gst)) + ' Rupees';
+        } else {
+            document.getElementById('productRows').innerHTML = '<tr><td colspan="8" class="center">No data found. Please go back and fill the form.</td></tr>';
+        }
+    });
+</script>
+
+</body>
+</html>
